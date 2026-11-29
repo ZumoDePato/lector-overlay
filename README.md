@@ -1,8 +1,28 @@
-# Ventanita IA del directo · Rubeats
+# Lector de directo · overlays de Rubeats
 
-Overlay transparente para TikTok LIVE Studio (fuente **Enlace**).
-Lee las preguntas y respuestas de la app *Lector de directo* que corre en el mismo PC
-(`http://127.0.0.1:8766/estado`). Si la app está cerrada, no muestra nada.
+Páginas para meter como **fuente de navegador** en Streamlabs, OBS o TikTok LIVE Studio.
+Todas leen los datos del *Lector de directo* que corre en tu PC (`lector_app.py`).
 
-Enlace para LIVE Studio: `https://zumodepato.github.io/lector-overlay/`
-(si la app usa otro puerto: `...?puerto=8767`)
+## 🤖 Ventanita de la IA
+
+- https://zumodepato.github.io/lector-overlay/  (900 × 340)
+
+## 🔔 Alertas (800 × 300) · galería con vista previa: https://zumodepato.github.io/lector-overlay/alertas/
+
+### 💜 Twitch
+
+- **Nuevo seguidor** · https://zumodepato.github.io/lector-overlay/alertas/twitch/seguidor.html  _(llega desde: Streamlabs (token abajo))_
+- **Bits** · https://zumodepato.github.io/lector-overlay/alertas/twitch/bits.html  _(llega desde: Chat de Twitch (lector conectado a Twitch))_
+- **Nueva sub** · https://zumodepato.github.io/lector-overlay/alertas/twitch/sub.html  _(llega desde: Chat de Twitch (lector conectado a Twitch))_
+- **Donación** · https://zumodepato.github.io/lector-overlay/alertas/twitch/donacion.html  _(llega desde: Streamlabs (token abajo))_
+
+### 🎵 TikTok
+
+- **Nuevo seguidor** · https://zumodepato.github.io/lector-overlay/alertas/tiktok/seguidor.html  _(llega desde: Directo de TikTok (lector conectado a TikTok))_
+- **Regalo** · https://zumodepato.github.io/lector-overlay/alertas/tiktok/regalo.html  _(llega desde: Directo de TikTok (lector conectado a TikTok))_
+
+## Trucos
+
+- Añade `?demo=1` a cualquier alerta para verla en bucle con datos de ejemplo (y `&sonido=1` para oírla).
+- Si cambiaste el puerto de la app: `?puerto=XXXX`.
+- Si una alerta no salta desde GitHub, usa el enlace local de la app: `http://127.0.0.1:8766/alertas/<plataforma>/<tipo>.html`.

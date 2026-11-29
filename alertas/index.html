@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Alertas · Rubeats</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#0c0d13;--card:#151721;--card2:#1c1f2b;--line:#272a39;--txt:#eceef5;--dim:#8b90a6;--tw:#9146ff;--tt:#fe2c55;--cian:#25f4ee}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font-family:"Segoe UI",system-ui,-apple-system,sans-serif}
+.w{max-width:1180px;margin:0 auto;padding:38px 28px 60px}
+h1{margin:0;font-size:34px;letter-spacing:-.8px}.sub{color:var(--dim);margin:6px 0 24px;line-height:1.5}
+.tabs{display:inline-flex;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:4px;margin-bottom:22px}
+.tabs button{all:unset;cursor:pointer;padding:10px 20px;border-radius:10px;font-weight:700;color:var(--dim)}
+.tabs button.on{color:#fff}.tabs button[data-v=twitch].on{background:var(--tw)}.tabs button[data-v=tiktok].on{background:var(--tt)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(430px,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
+.h{display:flex;gap:12px;align-items:center;margin-bottom:12px}.h .e{font-size:26px;width:48px;height:48px;border-radius:14px;background:var(--card2);display:grid;place-items:center}
+.h b{display:block;font-size:16px}.h small{color:var(--dim)}
+.prev{aspect-ratio:8/3;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#0d0e14 repeating-conic-gradient(#181a24 0 25%,#101118 0 50%) 0 0/22px 22px}
+.prev iframe{width:100%;height:100%;border:0;display:block;pointer-events:none}
+.url{font-family:Consolas,monospace;font-size:12.5px;background:var(--card2);border:1px dashed #3a3e50;border-radius:10px;padding:10px 12px;color:var(--cian);word-break:break-all;margin:12px 0 10px}
+.row{display:flex;gap:8px}.btn{all:unset;cursor:pointer;padding:9px 14px;border-radius:10px;background:var(--card2);border:1px solid var(--line);font-weight:700;font-size:13px}
+.btn.pri{background:linear-gradient(135deg,#ff3d68,#e0175a);border-color:transparent}
+.nota{margin-top:26px;color:var(--dim);font-size:14px;line-height:1.6;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.nota code{color:var(--cian)}a{color:var(--cian)}
+#toast{position:fixed;right:22px;bottom:22px;background:#1f2230;border:1px solid var(--line);padding:11px 15px;border-radius:12px;opacity:0;transition:.25s}#toast.on{opacity:1}
+</style></head><body><div class="w">
+<h1>🔔 Alertas del directo</h1>
+<p class="sub">Cada alerta es una página con su propio enlace. En Streamlabs u OBS: <b>Añadir fuente → Navegador</b>, pega el enlace y pon <b>800 × 300</b>.<br>
+Funcionan con el <b>Lector de directo</b> abierto en el PC (es el que detecta los seguidores, regalos, bits…). Las vistas previas son de ejemplo.</p>
+<div class="tabs" id="tabs"><button data-v="twitch" class="on">💜 Twitch</button><button data-v="tiktok">🎵 TikTok</button></div>
+<div class="grid" id="grid"></div>
+<div class="nota">💡 Si una alerta no salta en Streamlabs, usa el enlace local que sale en la app (pestaña <b>Alertas</b>), por ejemplo <code>http://127.0.0.1:8766/alertas/twitch/bits.html</code>.<br>
+Si cambiaste el puerto de la app, añade <code>?puerto=XXXX</code> al final del enlace. · <a href="../">Ventanita de la IA</a></div>
+</div><div id="toast"></div>
+<script>
+const CAT={"twitch": {"nombre": "Twitch", "emoji": "💜", "c1": "#9146ff", "tipos": [{"titulo": "Nuevo seguidor", "icono": "💜", "fuente": "Streamlabs (token abajo)", "vars": "{nombre}", "tipo": "seguidor"}, {"titulo": "Bits", "icono": "💎", "fuente": "Chat de Twitch (lector conectado a Twitch)", "vars": "{cantidad}", "tipo": "bits"}, {"titulo": "Nueva sub", "icono": "⭐", "fuente": "Chat de Twitch (lector conectado a Twitch)", "vars": "{regalo} = meses o subs regaladas", "tipo": "sub"}, {"titulo": "Donación", "icono": "💸", "fuente": "Streamlabs (token abajo)", "vars": "{cantidad} = importe", "tipo": "donacion"}]}, "tiktok": {"nombre": "TikTok", "emoji": "🎵", "c1": "#fe2c55", "tipos": [{"titulo": "Nuevo seguidor", "icono": "💖", "fuente": "Directo de TikTok (lector conectado a TikTok)", "vars": "{nombre}", "tipo": "seguidor"}, {"titulo": "Regalo", "icono": "🎁", "fuente": "Directo de TikTok (lector conectado a TikTok)", "vars": "{cantidad} y {regalo}", "tipo": "regalo"}]}},BASE=location.href.replace(/[^/]*$/,"");let tab="twitch";
+const toast=t=>{const e=document.getElementById("toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),1600)};
+function pinta(){const g=document.getElementById("grid");g.textContent="";const P=CAT[tab];
+  for(const t of P.tipos){const url=BASE+tab+"/"+t.tipo+".html",c=document.createElement("div");c.className="card";
+    c.innerHTML=`<div class="h"><div class="e"></div><div><b></b><small></small></div></div><div class="prev"><iframe loading="lazy" title="Vista previa"></iframe></div>
+      <div class="url"></div><div class="row"><button class="btn pri cp">📋 Copiar enlace</button><a class="btn ab" target="_blank">👁 Abrir</a></div>`;
+    c.querySelector(".e").textContent=t.icono;c.querySelector("b").textContent=t.titulo+" · "+P.nombre;c.querySelector("small").textContent="Llega desde: "+t.fuente;
+    c.querySelector("iframe").src=url+"?demo=1";c.querySelector(".url").textContent=url;c.querySelector(".ab").href=url+"?demo=1&sonido=1";
+    c.querySelector(".cp").onclick=()=>{navigator.clipboard.writeText(url);toast("📋 Copiado")};g.append(c)}}
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{tab=b.dataset.v;document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===b));pinta()});
+pinta();
+</script></body></html>
