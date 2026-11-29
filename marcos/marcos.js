@@ -301,6 +301,156 @@
     return { defs, body: cable + luces };
   };
 
+
+  // utilidades extra
+  const rng = (seed) => () => { seed |= 0; seed = (seed + 0x6D2B79F5) | 0; let x = Math.imul(seed ^ (seed >>> 15), 1 | seed); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
+  const nota = (x, y, s, col) => `<g transform="translate(${f(x)},${f(y)})"><ellipse cx="0" cy="0" rx="${f(s * .42)}" ry="${f(s * .3)}" fill="${col}" transform="rotate(-22)"/><rect x="${f(s * .3)}" y="${f(-s * 1.9)}" width="${f(s * .1)}" height="${f(s * 1.9)}" fill="${col}"/><path d="M${f(s * .4)},${f(-s * 1.9)}C${f(s * .75)},${f(-s * 1.5)} ${f(s * 1.05)},${f(-s * 1.3)} ${f(s * .9)},${f(-s * .75)}C${f(s * .85)},${f(-s * 1.2)} ${f(s * .6)},${f(-s * 1.3)} ${f(s * .4)},${f(-s * 1.4)}Z" fill="${col}"/></g>`;
+
+  // ---- 7. Piano
+  ESTILOS.piano = (w, h, t) => {
+    const T = t * 1.15, kh = t * 0.86, wk = t * 0.46;
+    const defs = metal("oro", w, h, ORO) + `
+      <linearGradient id="laca" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2b33"/><stop offset=".5" stop-color="#0a0a0e"/><stop offset="1" stop-color="#1b1b22"/></linearGradient>
+      <linearGradient id="brilloL" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${f(w * .7)}" y2="${f(h * .9)}"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset=".22" stop-color="#fff" stop-opacity=".07"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset=".78" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+      <linearGradient id="teclaB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffefa"/><stop offset=".8" stop-color="#ece7db"/><stop offset="1" stop-color="#bdb6a4"/></linearGradient>
+      <linearGradient id="teclaN" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3a42"/><stop offset=".15" stop-color="#16161b"/><stop offset="1" stop-color="#050507"/></linearGradient>
+      <filter id="sombra" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="${f(t * 0.12)}"/></filter>`;
+    let b = `<path d="${ring(w, h, T * 0.9, T * 0.4)}" fill="#000" opacity=".6" fill-rule="evenodd" filter="url(#sombra)"/>`;
+    b += `<path d="${ring(w, h, 0, T)}" fill="url(#laca)" fill-rule="evenodd"/>`;
+    b += `<path d="${ring(w, h, 0, T)}" fill="url(#brilloL)" fill-rule="evenodd"/>`;
+    b += `<path d="${ring(w, h, t * 0.05, 0.01)}" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.4"/>`;
+    b += `<path d="${ring(w, h, T, 0.01)}" fill="none" stroke="url(#oro)" stroke-width="${f(t * 0.06)}"/>`;
+    b += `<path d="${ring(w, h, T * 0.82, 0.01)}" fill="none" stroke="url(#oro)" stroke-width="${f(t * 0.03)}" opacity=".85"/>`;
+    // hilera de teclas arriba y abajo
+    const teclado = (y0, abajo) => {
+      const x0 = T + t * 0.15, x1 = w - T - t * 0.15, n = Math.max(7, Math.floor((x1 - x0) / wk)), ww = (x1 - x0) / n;
+      let k = `<rect x="${f(x0 - 2)}" y="${f(y0 - 2)}" width="${f(x1 - x0 + 4)}" height="${f(kh + 4)}" fill="#050507" rx="2"/>`, negras = "";
+      for (let i = 0; i < n; i++) {
+        k += `<rect x="${f(x0 + i * ww + 0.7)}" y="${f(y0)}" width="${f(ww - 1.4)}" height="${f(kh)}" rx="${f(ww * .09)}" fill="url(#teclaB)"/>`;
+        if ([0, 1, 3, 4, 5].includes(i % 7) && i < n - 1) {
+          const bh = kh * 0.62, bw = ww * 0.58, by = abajo ? y0 + kh - bh : y0;
+          negras += `<rect x="${f(x0 + (i + 1) * ww - bw / 2)}" y="${f(by)}" width="${f(bw)}" height="${f(bh)}" rx="${f(bw * .12)}" fill="url(#teclaN)"/><rect x="${f(x0 + (i + 1) * ww - bw / 2 + bw * .14)}" y="${f(abajo ? by + bh * .08 : by + bh * .06)}" width="${f(bw * .18)}" height="${f(bh * .5)}" fill="#fff" opacity=".18" rx="1"/>`;
+        }
+      }
+      return k + negras;
+    };
+    b += teclado(t * 0.14, false) + teclado(h - t * 0.14 - kh, true);
+    // lados: notas doradas
+    const dn = t * 1.7;
+    for (const p of perimetro(w, h, T * 0.5, dn, T * 1.3).filter((p) => p.side === 1 || p.side === 3))
+      b += nota(p.x, p.y + t * 0.3, t * 0.26, "url(#oro)");
+    // esquinas: remache dorado con nota
+    for (const [x, y] of [[T * .5, T * .5], [w - T * .5, T * .5], [T * .5, h - T * .5], [w - T * .5, h - T * .5]])
+      b += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(T * .38)}" fill="url(#oro)" stroke="#3a2208" stroke-width="1.2"/><circle cx="${f(x)}" cy="${f(y)}" r="${f(T * .3)}" fill="#0a0a0e"/>` + nota(x - t * .06, y + t * .17, t * .2, "url(#oro)");
+    return { defs, body: b };
+  };
+
+  // ---- 8. Teatro (cortinas de terciopelo)
+  ESTILOS.teatro = (w, h, t) => {
+    const dw = Math.max(t * 2.5, w * 0.1), vh = t * 1.55, per = dw / 4.2;
+    const defs = metal("oro", w, h, ORO) + `
+      <linearGradient id="vel" gradientUnits="userSpaceOnUse" spreadMethod="repeat" x1="0" y1="0" x2="${f(per)}" y2="0">
+        <stop offset="0" stop-color="#4a050d"/><stop offset=".28" stop-color="#a81426"/><stop offset=".5" stop-color="#e03a4e"/><stop offset=".72" stop-color="#9c1022"/><stop offset="1" stop-color="#4a050d"/></linearGradient>
+      <linearGradient id="velV" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="${f(h)}"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset=".25" stop-color="#000" stop-opacity="0"/><stop offset=".75" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></linearGradient>
+      <linearGradient id="velH" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${f(dw)}" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".5"/><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>
+      <filter id="sombra" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="${f(t * 0.16)}"/></filter>`;
+    const x = (y) => dw * (0.6 + 0.4 * Math.pow((y / h - 0.55) / 0.55, 2));
+    let d = `M0,0`; for (let y = 0; y <= h; y += 6) d += `L${f(x(y))},${f(y)}`; d += `L0,${h}Z`;
+    let dr = "";
+    dr += `<path d="${d}" fill="#000" opacity=".55" filter="url(#sombra)" transform="translate(${f(t * .12)},0)"/>`;
+    dr += `<path d="${d}" fill="url(#vel)"/><path d="${d}" fill="url(#velV)"/>`;
+    let borde = ""; for (let y = 0; y <= h; y += 6) borde += (y ? "L" : "M") + f(x(y)) + "," + f(y);
+    dr += `<path d="${borde}" fill="none" stroke="url(#oro)" stroke-width="${f(t * 0.09)}"/>`;
+    // alzapaños dorado
+    const ty = h * 0.55, tx = x(ty);
+    dr += `<path d="M0,${f(ty - t * .1)}L${f(tx)},${f(ty - t * .05)}" stroke="url(#oro)" stroke-width="${f(t * 0.2)}" stroke-linecap="round"/><path d="M0,${f(ty - t * .1)}L${f(tx)},${f(ty - t * .05)}" stroke="#5a3a08" stroke-opacity=".5" stroke-width="${f(t * 0.04)}" stroke-dasharray="${f(t * .1)} ${f(t * .1)}"/>`;
+    dr += `<circle cx="${f(tx)}" cy="${f(ty - t * .05)}" r="${f(t * .2)}" fill="url(#oro)" stroke="#5a3a08" stroke-width="1"/>`;
+    dr += `<line x1="${f(tx)}" y1="${f(ty)}" x2="${f(tx)}" y2="${f(ty + t * .55)}" stroke="url(#oro)" stroke-width="${f(t * .1)}"/><path d="M${f(tx - t * .2)},${f(ty + t * .5)}h${f(t * .4)}l${f(t * .06)},${f(t * .7)}h${f(-t * .52)}Z" fill="url(#oro)" stroke="#5a3a08" stroke-width="1"/>`;
+    for (let i = 0; i < 6; i++) dr += `<line x1="${f(tx - t * .15 + i * t * .06)}" y1="${f(ty + t * 1.2)}" x2="${f(tx - t * .17 + i * t * .07)}" y2="${f(ty + t * 1.62)}" stroke="#e9bf55" stroke-width="${f(t * .035)}" stroke-linecap="round"/>`;
+    // cenefa superior festoneada
+    const n = Math.max(3, Math.round(w / (t * 3.4))), sw = w / n;
+    let v = `M0,0H${w}V${f(vh * .55)}`, borde2 = `M${w},${f(vh * .55)}`, fl = "";
+    for (let i = n - 1; i >= 0; i--) { const xa = i * sw, xb = (i + 1) * sw; v += `Q${f((xa + xb) / 2)},${f(vh * 1.35)} ${f(xa)},${f(vh * .55)}`; borde2 += `Q${f((xa + xb) / 2)},${f(vh * 1.35)} ${f(xa)},${f(vh * .55)}`; }
+    v += "Z";
+    const cur = (xa, xb, u) => { const m = (xa + xb) / 2, a = 1 - u; return [a * a * xb + 2 * a * u * m + u * u * xa, a * a * vh * .55 + 2 * a * u * vh * 1.35 + u * u * vh * .55]; };
+    for (let i = 0; i < n; i++) for (let k = 1; k < 26; k++) { const [px, py] = cur(i * sw, (i + 1) * sw, k / 26), tg = (1 - k / 26) * 0; fl += `<line x1="${f(px)}" y1="${f(py)}" x2="${f(px)}" y2="${f(py + t * .42)}" stroke="#e9bf55" stroke-width="${f(t * .028)}"/>`; }
+    let cv = `<path d="${v}" fill="#000" opacity=".5" filter="url(#sombra)" transform="translate(0,${f(t * .1)})"/><path d="${v}" fill="url(#vel)"/><path d="${v}" fill="url(#velH)" opacity=".0"/>`;
+    cv += `<path d="${v}" fill="url(#velV)" opacity=".7"/>`;
+    cv += `<path d="${borde2}" fill="none" stroke="url(#oro)" stroke-width="${f(t * .1)}"/>` + fl;
+    for (let i = 1; i < n; i++) { const px = i * sw, py = vh * .55;
+      cv += `<circle cx="${f(px)}" cy="${f(py)}" r="${f(t * .17)}" fill="url(#oro)" stroke="#5a3a08" stroke-width="1"/><path d="M${f(px - t * .13)},${f(py + t * .15)}h${f(t * .26)}l${f(t * .05)},${f(t * .55)}h${f(-t * .36)}Z" fill="url(#oro)" stroke="#5a3a08" stroke-width="1"/>`; }
+    const flipR = `translate(${w},0) scale(-1,1)`;
+    // barra dorada superior
+    const barra = `<rect x="0" y="0" width="${w}" height="${f(t * .22)}" fill="url(#oro)"/><line x1="0" y1="${f(t * .22)}" x2="${w}" y2="${f(t * .22)}" stroke="#3a2208" stroke-opacity=".6"/>`;
+    return { defs, body: `<g>${dr}</g><g transform="${flipR}">${dr}</g>` + cv + barra };
+  };
+
+  // ---- 9. Navidad
+  ESTILOS.navidad = (w, h, t) => {
+    const R = rng(7), o = t * 0.5;
+    const defs = `<linearGradient id="acebo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3f9a4f"/><stop offset=".6" stop-color="#1c6a34"/><stop offset="1" stop-color="#0e4220"/></linearGradient>
+      <radialGradient id="baya" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff9a9a"/><stop offset=".4" stop-color="#d9142a"/><stop offset="1" stop-color="#6a0010"/></radialGradient>
+      <linearGradient id="lazo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5a6a"/><stop offset=".5" stop-color="#c8102e"/><stop offset="1" stop-color="#7a0818"/></linearGradient>
+      <radialGradient id="campana" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#fff6c2"/><stop offset=".45" stop-color="#e2b247"/><stop offset="1" stop-color="#7a4f0c"/></radialGradient>
+      <filter id="brillo" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="${f(t * 0.08)}"/></filter>
+      <style>.nv{animation:cae linear infinite}@keyframes cae{from{transform:translate(0,-20px)}to{transform:translate(var(--dx,0),calc(var(--h) + 20px))}}.lz{animation:parp 2.4s ease-in-out infinite}@keyframes parp{0%,100%{opacity:1}50%{opacity:.5}}</style>`;
+    // guirnalda de abeto
+    let ab = "", base = "";
+    const lados = [[o, o, w - o, o, 0, 1], [w - o, o, w - o, h - o, -1, 0], [w - o, h - o, o, h - o, 0, -1], [o, h - o, o, o, 1, 0]];
+    base += `<path d="M${f(o)},${f(o)}H${f(w - o)}V${f(h - o)}H${f(o)}Z" fill="none" stroke="#0b3a1c" stroke-width="${f(t * .42)}" stroke-linejoin="round"/>`;
+    lados.forEach(([x0, y0, x1, y1, nx, ny]) => {
+      const len = Math.hypot(x1 - x0, y1 - y0), tx = (x1 - x0) / len, ty = (y1 - y0) / len, N = Math.round(len / 3.2);
+      for (let i = 0; i <= N; i++) { const s = (i / N) * len, px = x0 + tx * s, py = y0 + ty * s;
+        for (let k = 0; k < 4; k++) { const a = (R() - 0.5) * 2.5, L = t * (0.28 + R() * 0.34), dxn = nx * Math.cos(a) * (R() < .5 ? 1 : -1) + tx * Math.sin(a), dyn = ny * Math.cos(a) * (R() < .5 ? 1 : -1) + ty * Math.sin(a);
+          ab += `<line x1="${f(px)}" y1="${f(py)}" x2="${f(px + dxn * L)}" y2="${f(py + dyn * L)}" stroke="${["#1c6a34", "#2f8a46", "#124d27", "#3da05a"][(R() * 4) | 0]}" stroke-width="${f(t * .05)}" stroke-linecap="round"/>`; } }
+    });
+    // hojas de acebo y bayas
+    const hol = (L) => { let p = [], N = 14; const W = L * .32; for (let i = 0; i <= N; i++) { const u = i / N, yy = -L * u, ww = W * Math.sin(Math.PI * Math.pow(u, .8)) * (i % 2 ? 1.0 : 0.72); p.push([ww, yy]); } let d = "M0,0"; p.forEach((q) => d += `L${f(q[0])},${f(q[1])}`); for (let i = N; i >= 0; i--) d += `L${f(-p[i][0])},${f(p[i][1])}`; return d + "Z"; };
+    let ho = "";
+    for (const p of perimetro(w, h, o, t * 1.25, t * 1.9)) {
+      const ang = Math.atan2(p.ty, p.tx) * 180 / Math.PI;
+      for (const sg of [-1, 1]) ho += `<g transform="translate(${f(p.x)},${f(p.y)}) rotate(${f(ang + sg * 62)}) rotate(90)"><path d="${hol(t * .85)}" fill="url(#acebo)" stroke="#0b3a1c" stroke-width="1" transform="rotate(${sg > 0 ? -25 : 25})"/><line x1="0" y1="0" x2="0" y2="${f(-t * .75)}" stroke="#7fd18a" stroke-opacity=".55" stroke-width="1" transform="rotate(${sg > 0 ? -25 : 25})"/></g>`;
+      ho += `<circle cx="${f(p.x + p.nx * t * .05)}" cy="${f(p.y + p.ny * t * .05)}" r="${f(t * .12)}" fill="url(#baya)"/><circle cx="${f(p.x + p.tx * t * .15)}" cy="${f(p.y + p.ty * t * .15 + t * .1)}" r="${f(t * .12)}" fill="url(#baya)"/><circle cx="${f(p.x - p.tx * t * .15)}" cy="${f(p.y - p.ty * t * .15 + t * .1)}" r="${f(t * .12)}" fill="url(#baya)"/><circle cx="${f(p.x - t * .03)}" cy="${f(p.y - t * .03)}" r="${f(t * .035)}" fill="#fff" opacity=".8"/>`;
+    }
+    // luces
+    let lu = "", c = 0; const cols = ["#ffd27a", "#ff6b6b", "#fff0b8", "#7fe3ff"];
+    for (const p of perimetro(w, h, o + t * 0.12, t * 1.35, t * 1.9)) { const col = cols[c++ % 4], dl = -((c * .7) % 2.4);
+      lu += `<g class="lz" style="animation-delay:${f(dl)}s"><circle cx="${f(p.x + p.nx * t * .15)}" cy="${f(p.y + p.ny * t * .15)}" r="${f(t * .55)}" fill="${col}" opacity=".3" filter="url(#brillo)"/></g><ellipse cx="${f(p.x + p.nx * t * .15)}" cy="${f(p.y + p.ny * t * .15)}" rx="${f(t * .09)}" ry="${f(t * .13)}" fill="${col}"/><circle cx="${f(p.x + p.nx * t * .13)}" cy="${f(p.y + p.ny * t * .12)}" r="${f(t * .03)}" fill="#fff"/>`; }
+    // lazos en las esquinas
+    const lazo = (x, y, rot) => {
+      const L = (sg) => `scale(${sg},1)`;
+      const asa = `<path d="M0,0C${f(-t * .25)},${f(-t * 1.0)} ${f(-t * 1.55)},${f(-t * 1.1)} ${f(-t * 1.5)},${f(-t * .2)}C${f(-t * 1.45)},${f(t * .45)} ${f(-t * .5)},${f(t * .45)} 0,0Z" fill="url(#lazo)" stroke="#5a0610" stroke-width="1"/><path d="M${f(-t * .35)},${f(-t * .12)}C${f(-t * .7)},${f(-t * .6)} ${f(-t * 1.1)},${f(-t * .55)} ${f(-t * 1.2)},${f(-t * .25)}" fill="none" stroke="#ff9aa6" stroke-opacity=".7" stroke-width="${f(t * .05)}" stroke-linecap="round"/>`;
+      const cola = `<path d="M0,0L${f(-t * .75)},${f(t * 1.75)}L${f(-t * .5)},${f(t * 1.45)}L${f(-t * .22)},${f(t * 1.85)}L${f(t * .1)},${f(t * .15)}Z" fill="url(#lazo)" stroke="#5a0610" stroke-width="1"/>`;
+      return `<g transform="translate(${f(x)},${f(y)}) rotate(${rot})">${cola}<g transform="scale(-1,1)">${cola}</g>${asa}<g transform="scale(-1,1)">${asa}</g><ellipse cx="0" cy="${f(t * .02)}" rx="${f(t * .27)}" ry="${f(t * .24)}" fill="url(#lazo)" stroke="#5a0610" stroke-width="1"/><ellipse cx="${f(-t * .07)}" cy="${f(-t * .05)}" rx="${f(t * .08)}" ry="${f(t * .06)}" fill="#fff" opacity=".35"/></g>`;
+    };
+    const lz = lazo(t * 1.35, t * 0.95, -18) + lazo(w - t * 1.35, t * 0.95, 18) + lazo(t * 1.35, h - t * 0.95, 162) + lazo(w - t * 1.35, h - t * 0.95, -162);
+    // campanas doradas a mitad de arriba
+    const camp = (x, y) => `<g transform="translate(${f(x)},${f(y)})"><path d="M${f(-t * .42)},${f(t * .5)}C${f(-t * .42)},${f(-t * .1)} ${f(-t * .3)},${f(-t * .55)} 0,${f(-t * .55)}C${f(t * .3)},${f(-t * .55)} ${f(t * .42)},${f(-t * .1)} ${f(t * .42)},${f(t * .5)}Z" fill="url(#campana)" stroke="#6a4408" stroke-width="1"/><circle cx="0" cy="${f(t * .56)}" r="${f(t * .12)}" fill="url(#campana)" stroke="#6a4408" stroke-width="1"/><ellipse cx="${f(-t * .13)}" cy="${f(-t * .15)}" rx="${f(t * .06)}" ry="${f(t * .22)}" fill="#fff" opacity=".45"/></g>`;
+    const cm = camp(w / 2, o + t * 0.2) + camp(w / 2, h - o - t * 0.2);
+    // nieve
+    let nv = "", Rn = rng(21);
+    for (let i = 0; i < 34; i++) { const r = 1.2 + Rn() * 3.2, dur = 7 + Rn() * 9;
+      nv += `<circle class="nv" cx="${f(Rn() * w)}" cy="0" r="${f(r * (t / 60 + .6))}" fill="#fff" opacity="${f(.55 + Rn() * .4)}" style="--h:${h}px;--dx:${f((Rn() - .5) * 90)}px;animation-duration:${f(dur)}s;animation-delay:-${f(Rn() * dur)}s"/>`; }
+    return { defs, body: `<g style="--h:${h}px">${base + ab + ho}</g>` + lu + lz + cm + nv };
+  };
+
+  // ---- 10. Neón
+  ESTILOS.neon = (w, h, t) => {
+    const o = t * 0.5, r = t * 1.0, o2 = t * 1.05, r2 = t * 0.55;
+    const defs = `<filter id="g1" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="${f(t * 0.32)}"/></filter><filter id="g2" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="${f(t * 0.09)}"/></filter>
+      <style>.fl{animation:fl 6s linear infinite}@keyframes fl{0%,18%,22%,62%,64%,100%{opacity:1}20%{opacity:.35}63%{opacity:.5}}.fl2{animation:fl 7.5s linear infinite;animation-delay:-3s}</style>`;
+    const rr = (o, r) => `<rect x="${f(o)}" y="${f(o)}" width="${f(w - 2 * o)}" height="${f(h - 2 * o)}" rx="${f(r)}" ry="${f(r)}" fill="none"`;
+    const per = (w + h - 4 * o) * 2;
+    let b = `<rect x="0" y="0" width="${w}" height="${h}" fill="none"/>`;
+    const tubo = (o, r, col, nucleo, gr, extra) => `<g ${extra || ""}>${rr(o, r)} stroke="${col}" stroke-width="${f(gr * 3.2)}" opacity=".85" filter="url(#g1)"/>${rr(o, r)} stroke="${col}" stroke-width="${f(gr * 1.7)}" opacity=".9" filter="url(#g2)"/>${rr(o, r)} stroke="${col}" stroke-width="${f(gr)}" stroke-linecap="round"/>${rr(o, r)} stroke="${nucleo}" stroke-width="${f(gr * .42)}" stroke-linecap="round"/></g>`;
+    b += tubo(o, r, "#ff2bd6", "#ffe3fa", t * 0.16, 'class="fl"');
+    b += tubo(o2, r2, "#27f0ff", "#e2fdff", t * 0.1, 'class="fl2"');
+    // soportes
+    const clip = (x, y, hor) => `<rect x="${f(x - (hor ? t * .08 : t * .22))}" y="${f(y - (hor ? t * .22 : t * .08))}" width="${f(hor ? t * .16 : t * .44)}" height="${f(hor ? t * .44 : t * .16)}" rx="2" fill="#15151c" stroke="#6b6b7a" stroke-width="1"/>`;
+    for (const [x, y, hh] of [[w * .25, o, 1], [w * .75, o, 1], [w * .25, h - o, 1], [w * .75, h - o, 1], [o, h * .3, 0], [o, h * .7, 0], [w - o, h * .3, 0], [w - o, h * .7, 0]]) b += clip(x, y, hh);
+    return { defs, body: b };
+  };
+
   // =====================================================================  RENDER
   window.dibujaMarco = function (nombre) {
     const fn = ESTILOS[nombre];

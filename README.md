@@ -27,6 +27,10 @@ Marcos dibujados con relieve, metal y adornos. No necesitan la app abierta. Ponl
 
 - **Barroco dorado** · https://zumodepato.github.io/lector-overlay/marcos/barroco.html
 - **Art Déco jazz** · https://zumodepato.github.io/lector-overlay/marcos/deco.html
+- **Piano** · https://zumodepato.github.io/lector-overlay/marcos/piano.html
+- **Teatro** · https://zumodepato.github.io/lector-overlay/marcos/teatro.html
+- **Neón** · https://zumodepato.github.io/lector-overlay/marcos/neon.html
+- **Navidad** · https://zumodepato.github.io/lector-overlay/marcos/navidad.html
 - **Madera noble** · https://zumodepato.github.io/lector-overlay/marcos/madera.html
 - **Rosas** · https://zumodepato.github.io/lector-overlay/marcos/rosas.html
 - **Plata y perlas** · https://zumodepato.github.io/lector-overlay/marcos/plata.html
