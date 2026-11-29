@@ -23,16 +23,16 @@ Todas leen los datos del *Lector de directo* que corre en tu PC (`lector_app.py`
 
 ## 🖼️ Marcos para la foto y la cámara · galería con vista previa: https://zumodepato.github.io/lector-overlay/marcos/
 
-No necesitan la app abierta. Ponles el mismo tamaño que tu cámara o tu escena (vale horizontal y vertical).
+Marcos dibujados con relieve, metal y adornos. No necesitan la app abierta. Ponles el mismo tamaño que tu cámara o tu escena (vale horizontal y vertical).
 
-- **Neón** · https://zumodepato.github.io/lector-overlay/marcos/neon.html
-- **Dorado jazz** · https://zumodepato.github.io/lector-overlay/marcos/dorado.html
-- **Esquinas** · https://zumodepato.github.io/lector-overlay/marcos/esquinas.html
-- **Película** · https://zumodepato.github.io/lector-overlay/marcos/pelicula.html
-- **Degradado** · https://zumodepato.github.io/lector-overlay/marcos/degradado.html
-- **Polaroid** · https://zumodepato.github.io/lector-overlay/marcos/pol.html
+- **Barroco dorado** · https://zumodepato.github.io/lector-overlay/marcos/barroco.html
+- **Art Déco jazz** · https://zumodepato.github.io/lector-overlay/marcos/deco.html
+- **Madera noble** · https://zumodepato.github.io/lector-overlay/marcos/madera.html
+- **Rosas** · https://zumodepato.github.io/lector-overlay/marcos/rosas.html
+- **Plata y perlas** · https://zumodepato.github.io/lector-overlay/marcos/plata.html
+- **Luces** · https://zumodepato.github.io/lector-overlay/marcos/luces.html
 
-Colores: `?color=ff3d68&color2=25f4ee` (sin #). En el Polaroid, `?texto=Rubeats` cambia la frase.
+Grosor: `?grosor=1.4` (más grueso) o `?grosor=0.7` (más fino).
 
 ## Trucos
 
