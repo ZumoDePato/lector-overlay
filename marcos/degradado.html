@@ -1,0 +1,14 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Marco Degradado · Rubeats</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;width:100%;height:100%;background:transparent;overflow:hidden}
+body{--c1:#fe2c55;--c2:#25f4ee;--g:max(.9vmin,6px)}
+#m{position:absolute;inset:0;pointer-events:none}
+#m{padding:calc(var(--g)*1.2);box-sizing:border-box;border-radius:calc(var(--g)*2.5);
+background:linear-gradient(120deg,var(--c1),var(--c2),#ffd166,var(--c1));background-size:300% 100%;animation:mueve 6s linear infinite;
+-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+@keyframes mueve{to{background-position:-300% 0}}</style></head>
+<body><div id="m"></div><script>
+// Marco «Degradado». Se adapta a cualquier tamaño. Opciones: ?color=ff3d68 (color principal) · ?color2=25f4ee (color secundario) · ?texto=Rubeats (solo Polaroid)
+const q=new URLSearchParams(location.search),b=document.body.style,m=document.getElementById("m"),h=v=>/^[0-9a-f]{3,8}$/i.test(v||"")?"#"+v:null;
+if(h(q.get("color")))b.setProperty("--c1",h(q.get("color")));if(h(q.get("color2")))b.setProperty("--c2",h(q.get("color2")));
+m.dataset.t=q.get("texto")||"@rubeatss";
+</script></body></html>
